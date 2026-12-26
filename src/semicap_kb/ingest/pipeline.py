@@ -106,9 +106,11 @@ def cli_ingest(
         if not path.exists():
             print(f"error: file not found: {path}", file=sys.stderr)
             return 1
-        results.append(
-            ingest_file(settings, path, doc_id=doc_id, title=title, dry_run=dry_run)
-        )
+        results.append(ingest_file(settings, path, doc_id=doc_id, title=title, dry_run=dry_run))
     total = sum(r["chunks"] for r in results)
-    print(json.dumps({"documents": len(results), "chunks": total, "results": results}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"documents": len(results), "chunks": total, "results": results}, ensure_ascii=False, indent=2
+        )
+    )
     return 0

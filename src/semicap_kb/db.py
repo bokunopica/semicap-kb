@@ -13,9 +13,10 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import psycopg
 from pgvector.psycopg import register_vector
@@ -119,7 +120,9 @@ def table_exists(conn: psycopg.Connection, name: str) -> bool:
 def stored_versions(conn: psycopg.Connection) -> list[dict[str, Any]]:
     if not table_exists(conn, "schema_version"):
         return []
-    return list(conn.execute("select version, dims, applied_at from schema_version order by version").fetchall())
+    return list(
+        conn.execute("select version, dims, applied_at from schema_version order by version").fetchall()
+    )
 
 
 def check_schema(conn: psycopg.Connection, dims: int, require: bool = True) -> dict[str, Any]:

@@ -69,7 +69,9 @@ class EmbeddingClient:
         raise EmbeddingError(f"embeddings failed after {self.retries} attempts: {last}")
 
     # -- public ------------------------------------------------------------- #
-    def embed(self, texts: Sequence[str], batch_size: int | None = None, progress: bool = False) -> list[list[float]]:
+    def embed(
+        self, texts: Sequence[str], batch_size: int | None = None, progress: bool = False
+    ) -> list[list[float]]:
         if not texts:
             return []
         bs = batch_size or self.cfg.batch_size

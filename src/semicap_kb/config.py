@@ -37,6 +37,10 @@ class LLMCfg(BaseModel):
     model: str = "deepseek-v4-flash"
     api_key: SecretStr = SecretStr("")
     temperature: float = 0.0
+    max_tokens: int = 1200
+    # reasoning models need enough max_tokens or `content` comes back empty;
+    # set to "" for providers that reject the field
+    reasoning_effort: str = "low"
     timeout_s: int = 120
 
 
@@ -106,7 +110,9 @@ class MCPCfg(BaseModel):
 class _YamlFileSource(PydanticBaseSettingsSource):
     """Reads one yaml file; returns {} when the file does not exist."""
 
-    def __init__(self, settings_cls: type[BaseSettings], path: Path | None, dotenv: Path | None = None) -> None:
+    def __init__(
+        self, settings_cls: type[BaseSettings], path: Path | None, dotenv: Path | None = None
+    ) -> None:
         super().__init__(settings_cls)
         self._path = path
         self._dotenv = dotenv

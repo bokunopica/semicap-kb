@@ -61,6 +61,8 @@ def _cmd_search(args: argparse.Namespace) -> int:
         top_k=args.top_k,
         mode=args.mode,
         as_json=args.json,
+        rewrite_mode=args.rewrite,
+        use_rerank=False if args.no_rerank else None,
     )
 
 
@@ -120,6 +122,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("query")
     p_search.add_argument("--top-k", type=int, default=None)
     p_search.add_argument("--mode", choices=["full", "simple"], default="full")
+    p_search.add_argument(
+        "--rewrite",
+        choices=["auto", "off", "en", "exp", "both"],
+        default=None,
+        help="override rewrite.mode",
+    )
+    p_search.add_argument("--no-rerank", action="store_true", help="skip rerank (RRF order only)")
     p_search.add_argument("--json", action="store_true")
     p_search.set_defaults(func=_cmd_search)
 

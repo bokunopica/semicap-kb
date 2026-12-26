@@ -138,63 +138,71 @@ def split_long_paragraph(text: str, max_chars: int) -> list[str]:
 # --------------------------------------------------------------------------- #
 # main entry point
 # --------------------------------------------------------------------------- #
-def chunk_markdown(md: str, cfg: ChunkCfg, doc_id: str = "") -> list[Chunk]:
-    max_chars = cfg.max_chars
-    window = cfg.table_rows_per_window
-    chunks: list[Chunk] = []
-    seen_hashes: set[str] = set()
-    headings: list[tuple[int, str]] = []  # stack of (level, title)
-    seq = 0
+class _Chunker:
+    """Stateful per-document chunker: heading stack, dedupe set, seq counter."""
 
-    def section_path() -> str:
-        return " > ".join(t for _, t in headings) if headings else UNKNOWN_SECTION
+    def __init__(self, cfg: ChunkCfg, doc_id: str = "") -> None:
+        self.max_chars = cfg.max_chars
+        self.window = cfg.table_rows_per_window
+        self.doc_id = doc_id
+        self.headings: list[tuple[int, str]] = []  # stack of (level, title)
+        self.chunks: list[Chunk] = []
+        self.seen: set[str] = set()
+        self.seq = 0
 
-    def emit(page: int | None, block_type: str, content: str, meta: dict | None = None) -> None:
-        nonlocal seq
+    def section_path(self) -> str:
+        return " > ".join(t for _, t in self.headings) if self.headings else UNKNOWN_SECTION
+
+    def emit(self, page: int | None, block_type: str, content: str, meta: dict | None = None) -> None:
         text = content.strip()
         if not text:
             return
         h = content_hash(text)
-        if h in seen_hashes:
+        if h in self.seen:
             return
-        seen_hashes.add(h)
-        seq += 1
-        chunks.append(
+        self.seen.add(h)
+        self.seq += 1
+        self.chunks.append(
             Chunk(
                 page=page,
-                section_path=section_path(),
+                section_path=self.section_path(),
                 block_type=block_type,
                 content=text,
-                seq=seq,
+                seq=self.seq,
                 content_hash=h,
                 meta=meta or {},
             )
         )
 
-    for page, body in split_pages(md):
-        para_lines: list[str] = []
-        buf: list[str] = []
-        buf_chars = 0
+    def run(self, md: str) -> list[Chunk]:
+        for page, body in split_pages(md):
+            self.chunk_page(page, body)
+        return self.chunks
 
-        def flush_para() -> None:
-            nonlocal para_lines, buf, buf_chars
-            if para_lines:
-                text = " ".join(x.strip() for x in para_lines if x.strip())
-                para_lines = []
-                if not text:
-                    return
-                for piece in split_long_paragraph(text, max_chars):
-                    if buf and buf_chars + 1 + len(piece) > max_chars:
-                        flush_buf()
-                    buf.append(piece)
-                    buf_chars += len(piece) + (1 if len(buf) > 1 else 0)
+    def chunk_page(self, page: int | None, body: str) -> None:
+        paras: list[str] = []
+        buf: list[str] = []
+        chars = 0
 
         def flush_buf() -> None:
-            nonlocal buf, buf_chars
+            nonlocal buf, chars
             if buf:
-                emit(page, "text", DEFAULT_JOINER.join(buf))
-                buf = []
-                buf_chars = 0
+                self.emit(page, "text", DEFAULT_JOINER.join(buf))
+                buf, chars = [], 0
+
+        def flush_para() -> None:
+            nonlocal paras, buf, chars
+            if not paras:
+                return
+            text = " ".join(x.strip() for x in paras if x.strip())
+            paras = []
+            if not text:
+                return
+            for piece in split_long_paragraph(text, self.max_chars):
+                if buf and chars + 1 + len(piece) > self.max_chars:
+                    flush_buf()
+                buf.append(piece)
+                chars += len(piece) + (1 if len(buf) > 1 else 0)
 
         lines = body.splitlines()
         i = 0
@@ -213,9 +221,9 @@ def chunk_markdown(md: str, cfg: ChunkCfg, doc_id: str = "") -> list[Chunk]:
                 flush_buf()
                 level = len(m.group(1))
                 title = m.group(2).strip()
-                while headings and headings[-1][0] >= level:
-                    headings.pop()
-                headings.append((level, title))
+                while self.headings and self.headings[-1][0] >= level:
+                    self.headings.pop()
+                self.headings.append((level, title))
                 i += 1
                 continue
 
@@ -227,18 +235,20 @@ def chunk_markdown(md: str, cfg: ChunkCfg, doc_id: str = "") -> list[Chunk]:
                     i += 1
                     table_lines.append(lines[i])
                 table_html = "\n".join(table_lines)
-                for block_type, content, n_rows in split_table(table_html, window):
-                    emit(page, block_type, content, {"rows": n_rows, "doc": doc_id})
+                for block_type, content, n_rows in split_table(table_html, self.window):
+                    self.emit(page, block_type, content, {"rows": n_rows, "doc": self.doc_id})
                 i += 1
                 continue
 
-            para_lines.append(line)
+            paras.append(line)
             i += 1
 
         flush_para()
         flush_buf()
 
-    return chunks
+
+def chunk_markdown(md: str, cfg: ChunkCfg, doc_id: str = "") -> list[Chunk]:
+    return _Chunker(cfg, doc_id).run(md)
 
 
 def assign_ids(doc_id: str, chunks: list[Chunk]) -> list[Chunk]:
