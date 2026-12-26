@@ -11,6 +11,7 @@ import yaml
 
 from . import __version__
 from .config import load_settings, masked_dict
+from .db import SchemaError
 
 
 def _cmd_config_show(args: argparse.Namespace) -> int:
@@ -145,6 +146,9 @@ def main(argv: list[str] | None = None) -> int:
     except FileNotFoundError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    except SchemaError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130
