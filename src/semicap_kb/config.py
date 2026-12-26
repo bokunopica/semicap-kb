@@ -82,6 +82,8 @@ class KGCfg(BaseModel):
     max_triples: int = Field(default=14, ge=1)
     link_mode: Literal["rule", "vector", "both"] = "rule"
     entity_sim_threshold: float = Field(default=0.72, ge=0.0, le=1.0)
+    # only inject a neighborhood whose entity is adjacent to an alarm code
+    require_code: bool = True
 
 
 class RewriteCfg(BaseModel):

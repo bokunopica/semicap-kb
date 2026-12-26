@@ -78,8 +78,8 @@ class DB:
                 min_size=1,
                 max_size=self._pool_max,
                 open=True,
-                autocommit=True,
                 configure=_register,
+                kwargs={"autocommit": True},
             )
         return self._pool
 

@@ -83,6 +83,12 @@ def _cmd_stats(args: argparse.Namespace) -> int:
     return cli_stats(load_settings(args.config), as_json=args.json)
 
 
+def _cmd_kg_import(args: argparse.Namespace) -> int:
+    from .kg.import_kg import cli_import_kg
+
+    return cli_import_kg(load_settings(args.config), args.path, no_embeddings=args.no_embeddings)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="semicap-kb",
@@ -143,6 +149,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats = sub.add_parser("stats", help="KB counts and model info")
     p_stats.add_argument("--json", action="store_true")
     p_stats.set_defaults(func=_cmd_stats)
+
+    # kg
+    p_kg = sub.add_parser("kg", help="knowledge-graph tables")
+    sub_kg = p_kg.add_subparsers(dest="kg_cmd", required=True)
+    p_kg_import = sub_kg.add_parser("import", help="load triples.json into kg_entities / kg_triples")
+    p_kg_import.add_argument("path")
+    p_kg_import.add_argument("--no-embeddings", action="store_true", help="skip entity embeddings")
+    p_kg_import.set_defaults(func=_cmd_kg_import)
 
     return parser
 

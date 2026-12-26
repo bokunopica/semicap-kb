@@ -42,8 +42,11 @@ retrieval:
 kg:
   enabled: true
   max_triples: 14
+  # rule = alarm-code regex + entity-name containment (vector leg off);
+  # vector = entity-name vectors only; both = rule + vector leg
   link_mode: rule
   entity_sim_threshold: 0.72
+  require_code: true
 
 rewrite:
   # auto: route by rule (alarm code / model name -> exp, otherwise -> en)

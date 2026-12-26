@@ -81,7 +81,7 @@ def run_search(
     }
 
     # --- routes ----------------------------------------------------------- #
-    depth = max(settings.rerank.candidates, top_k, 20) if use_rerank else top_k
+    depth = max(settings.rerank.candidates, top_k, 20)
     with connect(settings) as conn, EmbeddingClient(settings.embedding) as ec:
         qvec = ec.embed_one(retrieval_query)
         dense_hits = dense.search(conn, qvec, k=depth, min_sim=rcfg.dense_min_sim)
