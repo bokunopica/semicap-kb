@@ -23,11 +23,12 @@ build/
 htmlcov/
 
 # --- corpus / experiment data: never in repo ---
-data/
-corpus/
-out/
-kg/
-docs-internal/
+# root-anchored on purpose: a bare `kg/` here also swallows src/semicap_kb/kg/
+/data/
+/corpus/
+/out/
+/kg/
+/docs-internal/
 *.pdf
 *.jsonl
 entity_emb.json
