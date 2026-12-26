@@ -1,0 +1,62 @@
+# semicap-kb configuration
+# Copy to config.yaml and edit. Never commit config.yaml / .env.
+# Any value can be overridden by an env var: SEMICAP_KB__<SECTION>__<KEY>[__<SUBKEY>]
+#   e.g. SEMICAP_KB__LLM__MODEL=deepseek-v4-flash
+# A ${VAR} value is expanded from the process environment (empty string if unset).
+
+database:
+  dsn: postgresql://postgres:CHANGE_ME@127.0.0.1:5432/semicap_kb
+
+llm:
+  base_url: https://api.deepseek.com/v1
+  model: deepseek-v4-flash
+  api_key: ${LLM_API_KEY}
+  temperature: 0.0
+  timeout_s: 120
+
+embedding:
+  base_url: http://127.0.0.1:18812/v1
+  model: Qwen/Qwen3-Embedding-0.6B
+  dims: 1024
+  api_key: ""
+  batch_size: 32
+
+rerank:
+  enabled: true
+  base_url: http://127.0.0.1:18812/v1
+  model: Qwen3-Reranker-0.6B
+  api_key: ""
+  candidates: 64
+  threshold: 0.2
+
+retrieval:
+  top_k: 5
+  rrf_k: 60
+  dense_weight: 1.0
+  keyword_weight: 0.5
+  kg_weight: 0.5
+  dense_min_sim: 0.0
+
+kg:
+  enabled: true
+  max_triples: 14
+  link_mode: rule
+  entity_sim_threshold: 0.72
+
+rewrite:
+  # auto: route by rule (alarm code / model name -> exp, otherwise -> en)
+  # off | en | exp | both
+  mode: auto
+
+chunk:
+  max_chars: 600
+  table_rows_per_window: 12
+
+checkpoint:
+  enabled: false
+
+mcp:
+  transport: stdio   # stdio | http
+  host: 127.0.0.1
+  port: 8766
+  allow_ingest: false

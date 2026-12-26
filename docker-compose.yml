@@ -1,0 +1,30 @@
+# Optional: stands up a pgvector instance with the schema preloaded.
+# Your own instance works too — just point database.dsn at it and run
+# `semicap-kb db init` once (idempotent).
+#
+# The schema file is mounted into the entrypoint init dir: it runs ONCE, on
+# first start with an empty data volume. The volume is the database — deleting
+# it destroys the data.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    container_name: semicap-kb-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SEMICAP_KB_PG_PASSWORD:-semicap_kb}
+      POSTGRES_DB: semicap_kb
+    ports:
+      - "${SEMICAP_KB_PG_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/semicap_kb/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d semicap_kb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
