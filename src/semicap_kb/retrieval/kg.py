@@ -14,7 +14,6 @@ Ported from the experiment's eval_kg_triples.py:
 from __future__ import annotations
 
 import re
-from collections import defaultdict
 from typing import Any
 
 import psycopg
@@ -199,9 +198,7 @@ def render_block(entity: str, triples: list[dict[str, Any]]) -> str:
     for t in triples:
         rel = f"{t['rel']}({REL_CN.get(t['rel'], t['rel'])})"
         ev = (t.get("evidence") or "")[:120]
-        lines.append(
-            f"{t['head']} —{rel}→ {t['tail']}  [{t['doc']} p.{t['page']}] 证据: {ev}"
-        )
+        lines.append(f"{t['head']} —{rel}→ {t['tail']}  [{t['doc']} p.{t['page']}] 证据: {ev}")
     return f"实体 {entity} 的 KG 邻域：\n" + "\n".join(lines)
 
 

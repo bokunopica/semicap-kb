@@ -70,7 +70,8 @@ def cli_ask(settings: Settings, question: str, mode: str = "full", as_json: bool
     if result["citations"]:
         print("\ncitations:")
         for c in result["citations"]:
-            print(f"  [ID:{c['n']}] {c['chunk_id']} | {c['doc']} p.{c['page']} | {(c['section_path'] or '')[:70]}")
+            section = (c["section_path"] or "")[:70]
+            print(f"  [ID:{c['n']}] {c['chunk_id']} | {c['doc']} p.{c['page']} | {section}")
     steps = " -> ".join(t.get("node", "?") for t in result["trace"])
     print(f"\nsteps: {steps}")
     if result["refused"]:

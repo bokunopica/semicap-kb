@@ -328,8 +328,23 @@ def cli_db_status(settings: Settings, as_json: bool = False) -> int:
     return 0
 
 
-def cli_stats(settings: Settings, as_json: bool = False) -> int:
-    with connect(settings) as conn:  # type: ignore[attr-defined]
+def list_documents(settings: Settings) -> list[dict[str, Any]]:
+    with connect(settings) as conn:
+        check_schema(conn, settings.embedding.dims)
+        return [
+            dict(r)
+            for r in conn.execute(
+                """
+                select d.id, d.title, d.pages, d.source, d.created_at, count(c.id) as chunks
+                from documents d left join chunks c on c.doc_id = d.id
+                group by d.id, d.title, d.pages, d.source, d.created_at order by d.id
+                """
+            ).fetchall()
+        ]
+
+
+def collect_stats(settings: Settings) -> dict[str, Any]:
+    with connect(settings) as conn:
         check_schema(conn, settings.embedding.dims)
         counts = {
             "documents": row_count(conn, "documents"),
@@ -353,7 +368,7 @@ def cli_stats(settings: Settings, as_json: bool = False) -> int:
                 """
             ).fetchall()
         ]
-    payload = {
+    return {
         "counts": counts,
         "chunks_by_block_type": by_type,
         "embedding": {
@@ -363,10 +378,16 @@ def cli_stats(settings: Settings, as_json: bool = False) -> int:
         },
         "documents": docs,
     }
+
+
+def cli_stats(settings: Settings, as_json: bool = False) -> int:
+    payload = collect_stats(settings)
+    by_type = payload["chunks_by_block_type"]
+    docs = payload["documents"]
     if as_json:
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
         return 0
-    print("counts: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    print("counts: " + ", ".join(f"{k}={v}" for k, v in payload["counts"].items()))
     print("chunk types: " + ", ".join(f"{k}={v}" for k, v in by_type.items()))
     print(f"embedding: {payload['embedding']['model']} dims={payload['embedding']['dims']}")
     for d in docs:

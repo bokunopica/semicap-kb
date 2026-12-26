@@ -207,8 +207,12 @@ class Nodes:
         contexts = state.get("contexts") or []
         attempt = int(state.get("attempts") or 0) + 1
         if not contexts:
-            return {"answer": "", "citations": [], "attempts": attempt,
-                    "trace": [{"node": "generate", "attempt": attempt, "skipped": True}]}
+            return {
+                "answer": "",
+                "citations": [],
+                "attempts": attempt,
+                "trace": [{"node": "generate", "attempt": attempt, "skipped": True}],
+            }
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT.format(knowledge=format_knowledge(contexts))},
             {"role": "user", "content": state["question"]},
@@ -257,5 +261,10 @@ class Nodes:
             "answer": REFUSAL_TEXT,
             "refused": True,
             "citations": [],
-            "trace": [{"node": "refuse", "why": "no contexts" if not state.get("contexts") else "validation"}],
+            "trace": [
+                {
+                    "node": "refuse",
+                    "why": "no contexts" if not state.get("contexts") else "validation",
+                }
+            ],
         }
