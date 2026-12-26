@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "semicap-kb": {
+      "command": "/absolute/path/to/semicap-kb/.venv/bin/semicap-kb-mcp",
+      "args": ["-c", "/absolute/path/to/semicap-kb/config.yaml"],
+      "timeout": 120,
+      "connect_timeout": 30
+    }
+  }
+}
