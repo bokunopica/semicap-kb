@@ -60,6 +60,15 @@ chunk:
 checkpoint:
   enabled: false
 
+# LangSmith tracing (off by default: nothing leaves the box unless this is on).
+# Put the key in .env as LANGSMITH_API_KEY; the two legacy LANGCHAIN_* names are
+# set from these values too, so older SDKs work as well.
+tracing:
+  langsmith: false
+  project: semicap-kb
+  api_key: ${LANGSMITH_API_KEY}
+  endpoint: https://api.smith.langchain.com
+
 mcp:
   transport: stdio   # stdio | http
   host: 127.0.0.1

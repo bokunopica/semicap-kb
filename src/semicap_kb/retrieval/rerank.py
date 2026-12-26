@@ -11,9 +11,14 @@ import time
 from collections.abc import Sequence
 
 import httpx
+from langsmith import traceable
 
 from ..config import RerankCfg
 from .types import Hit
+
+
+def _strip_self(inputs: dict) -> dict:
+    return {k: v for k, v in inputs.items() if k != "self"}
 
 
 class RerankError(RuntimeError):
@@ -43,6 +48,7 @@ class RerankClient:
     def __exit__(self, *exc: object) -> None:
         self.close()
 
+    @traceable(name="rerank.score", run_type="chain", process_inputs=_strip_self)
     def score(self, query: str, documents: Sequence[str]) -> list[float]:
         """Raw logits, aligned with `documents`."""
         if not documents:

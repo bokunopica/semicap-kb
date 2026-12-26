@@ -110,14 +110,18 @@ route → rewrite → [dense ∥ keyword ∥ kg] → rrf_fuse → rerank → fil
 
 ## 7. Observability
 
-No evaluation code ships here. To inspect a run, turn on LangSmith tracing with three environment variables and
-read the graph trace:
+No evaluation code ships here. To inspect a run, turn on LangSmith tracing either through the
+`tracing` config section (`langsmith: true`, `project`, `api_key`, `endpoint`) or with the three
+environment variables, then read the graph trace:
 
 ```bash
 export LANGCHAIN_TRACING_V2=true
 export LANGCHAIN_API_KEY=...
 export LANGCHAIN_PROJECT=semicap-kb
 ```
+
+The graph nodes are traced by LangGraph itself; `llm.chat`, `embed` and `rerank.score` are wrapped
+with `langsmith.traceable`, so the trace has one child run per model call.
 
 ## 8. Known limits
 

@@ -99,6 +99,15 @@ class CheckpointCfg(BaseModel):
     enabled: bool = False
 
 
+class TracingCfg(BaseModel):
+    """LangSmith tracing. Off by default; see docs/config.md."""
+
+    langsmith: bool = False
+    project: str = "semicap-kb"
+    api_key: SecretStr = SecretStr("")
+    endpoint: str = "https://api.smith.langchain.com"
+
+
 class MCPCfg(BaseModel):
     transport: Literal["stdio", "http"] = "stdio"
     host: str = "127.0.0.1"
@@ -149,6 +158,7 @@ class Settings(BaseSettings):
     rewrite: RewriteCfg = Field(default_factory=RewriteCfg)
     chunk: ChunkCfg = Field(default_factory=ChunkCfg)
     checkpoint: CheckpointCfg = Field(default_factory=CheckpointCfg)
+    tracing: TracingCfg = Field(default_factory=TracingCfg)
     mcp: MCPCfg = Field(default_factory=MCPCfg)
 
     _config_path: Path | None = PrivateAttr(default=None)

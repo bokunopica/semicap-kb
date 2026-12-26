@@ -7,12 +7,17 @@ import time
 from collections.abc import Sequence
 
 import httpx
+from langsmith import traceable
 
 from ..config import EmbeddingCfg
 
 
 class EmbeddingError(RuntimeError):
     pass
+
+
+def _strip_self(inputs: dict) -> dict:
+    return {k: v for k, v in inputs.items() if k != "self"}
 
 
 class EmbeddingClient:
@@ -69,6 +74,7 @@ class EmbeddingClient:
         raise EmbeddingError(f"embeddings failed after {self.retries} attempts: {last}")
 
     # -- public ------------------------------------------------------------- #
+    @traceable(name="embed", run_type="chain", process_inputs=_strip_self)
     def embed(
         self, texts: Sequence[str], batch_size: int | None = None, progress: bool = False
     ) -> list[list[float]]:

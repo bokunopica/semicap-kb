@@ -94,6 +94,22 @@ Env var names are case-insensitive: `SEMICAP_KB__LLM__MODEL=...` and `semicap_kb
 |---|---|---|
 | `enabled` | `false` | `true` → `langgraph-checkpoint-postgres` (`setup()` runs `IF NOT EXISTS` DDL) |
 
+### tracing
+
+| key | default | notes |
+|---|---|---|
+| `langsmith` | `false` | `true` → LangGraph / LangChain tracing is switched on |
+| `project` | `semicap-kb` | LangSmith project name |
+| `api_key` | `${LANGSMITH_API_KEY}` | put the key in `.env`, not in git |
+| `endpoint` | `https://api.smith.langchain.com` | point at a self-hosted/compatible collector if you have one |
+
+With `tracing.langsmith: true` the app exports `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`,
+`LANGSMITH_PROJECT`, `LANGSMITH_ENDPOINT` (plus the legacy `LANGCHAIN_*` twins) before
+invoking the graph; the graph nodes, `llm.chat`, `embed` and `rerank.score` calls then
+show up as runs in the trace. If any tracing variable is already set in the process
+environment, the environment wins (so `LANGSMITH_TRACING=false` mutes a config that
+has it on).
+
 ### mcp
 
 | key | default | notes |

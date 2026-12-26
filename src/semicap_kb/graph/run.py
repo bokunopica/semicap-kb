@@ -9,6 +9,7 @@ import uuid
 from typing import Any
 
 from ..config import Settings
+from ..tracing import configure_tracing
 from .build import build_graph
 
 
@@ -20,6 +21,7 @@ def ask(
     thread_id: str | None = None,
 ) -> dict[str, Any]:
     t0 = time.time()
+    configure_tracing(settings)
     built = build_graph(settings)
     try:
         init: dict[str, Any] = {

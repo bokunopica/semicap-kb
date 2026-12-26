@@ -110,13 +110,23 @@ semicap-kb-mcp --transport http                    # http://127.0.0.1:8766/mcp
 
 ## 看一次运行（LangSmith，可选，默认关）
 
+```yaml
+tracing:
+  langsmith: true
+  project: semicap-kb
+  api_key: ${LANGSMITH_API_KEY}     # 放 .env
+  endpoint: https://api.smith.langchain.com
+```
+
+或者直接导出三个环境变量（环境变量优先于配置）：
+
 ```bash
 export LANGCHAIN_TRACING_V2=true
 export LANGCHAIN_API_KEY=...
 export LANGCHAIN_PROJECT=semicap-kb
 ```
 
-LangGraph 自带埋点，每个节点、每次 LLM 调用、每路命中、rerank 分数、重试次数都会进 trace。**仓库里不写任何评测代码**，也不带题库/金标。
+打开后，图里每个节点、每次 `llm.chat` / `embed` / `rerank.score` 调用、每路命中、rerank 分数、重试次数都会进 trace。**仓库里不写任何评测代码**，也不带题库/金标。
 
 ## 仓库结构
 

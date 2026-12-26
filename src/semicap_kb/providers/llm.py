@@ -7,12 +7,18 @@ import time
 from typing import Any
 
 import httpx
+from langsmith import traceable
 
 from ..config import LLMCfg
 
 
 class LLMError(RuntimeError):
     pass
+
+
+def _strip_self(inputs: dict) -> dict:
+    """Keep `self` (and its config/secret) out of the recorded trace inputs."""
+    return {k: v for k, v in inputs.items() if k != "self"}
 
 
 class LLMClient:
@@ -30,6 +36,7 @@ class LLMClient:
     def __exit__(self, *exc: object) -> None:
         self.close()
 
+    @traceable(name="llm.chat", run_type="llm", process_inputs=_strip_self)
     def chat(
         self,
         messages: list[dict[str, str]],
