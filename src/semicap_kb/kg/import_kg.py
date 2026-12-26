@@ -17,10 +17,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from pgvector import Vector
+
 from ..config import Settings
 from ..db import check_schema, connect
 from ..providers.embedding import EmbeddingClient
-from pgvector import Vector
 
 
 def norm(s: str) -> str:
@@ -92,9 +93,18 @@ def import_kg(
                     )
                     """,
                     (
-                        t["h"], t["r"], t["t"], t.get("doc"), t.get("page"),
-                        t.get("sec"), t.get("ev"),
-                        t["h"], t["r"], t["t"], t.get("doc"), t.get("page"),
+                        t["h"],
+                        t["r"],
+                        t["t"],
+                        t.get("doc"),
+                        t.get("page"),
+                        t.get("sec"),
+                        t.get("ev"),
+                        t["h"],
+                        t["r"],
+                        t["t"],
+                        t.get("doc"),
+                        t.get("page"),
                     ),
                 )
                 if cur.rowcount:
@@ -104,9 +114,9 @@ def import_kg(
 
         n_ent = conn.execute("select count(*) as n from kg_entities").fetchone()["n"]
         n_tri = conn.execute("select count(*) as n from kg_triples").fetchone()["n"]
-        n_emb = conn.execute(
-            "select count(*) as n from kg_entities where embedding is not null"
-        ).fetchone()["n"]
+        n_emb = conn.execute("select count(*) as n from kg_entities where embedding is not null").fetchone()[
+            "n"
+        ]
 
     result = {
         "input_triples": len(triples),
